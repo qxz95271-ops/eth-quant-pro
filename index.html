@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ETH Quant Pro</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f4f7fb;font-family:Arial,sans-serif;padding:20px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+h1{font-size:22px;color:#45d6b0}
+.tag{background:#173b35;color:#45d6b0;padding:7px 12px;border-radius:20px;font-size:12px}
+.card{background:#151e30;border:1px solid #29364c;border-radius:15px;padding:18px;margin-bottom:15px}
+.muted{color:#91a0b7;font-size:13px}
+.price{font-size:34px;font-weight:bold;margin:10px 0}
+.green{color:#45d6b0}
+.red{color:#f05d6a}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.value{font-size:22px;font-weight:bold;margin-top:8px}
+button{background:#1c2b40;border:0;color:white;padding:11px 15px;border-radius:9px;margin:5px 3px 5px 0}
+button.active{background:#167d69}
+nav{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:20px}
+nav button{font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>ETH QUANT PRO</h1>
+<span class="tag">模拟模式</span>
+</header>
+
+<section id="行情">
+<div class="card">
+<div class="muted">ETH / USDT · 模拟行情</div>
+<div class="price">$3,120.50</div>
+<div class="red">-1.24% 24小时涨跌幅（示例）</div>
+<br>
+<div class="muted">K线周期</div>
+<button class="active" onclick="period(this,'4小时')">4H</button>
+<button onclick="period(this,'1小时')">1H</button>
+<button onclick="period(this,'日线')">1D</button>
+<p id="cycle">当前周期：4小时</p>
+</div>
+<div class="grid">
+<div class="card"><div class="muted">RSI(14)</div><div class="value">48.6</div></div>
+<div class="card"><div class="muted">MACD</div><div class="value red">偏弱</div></div>
+<div class="card"><div class="muted">策略信号</div><div class="value">等待</div></div>
+<div class="card"><div class="muted">当前仓位</div><div class="value">空仓</div></div>
+</div>
+</section>
+
+<section id="策略" hidden>
+<div class="card">
+<h3>ETH 趋势策略 V1.1</h3>
+<p class="muted">4小时信号 · ATR止损 · 风险比例0.5%</p>
+<hr>
+<p>最大杠杆：1倍</p>
+<p>单笔风险：0.5%</p>
+<p>运行状态：模拟策略</p>
+</div>
+</section>
+
+<section id="回测" hidden>
+<div class="card">
+<h3>V1.1 历史回测报告</h3>
+<div class="muted">最终资金</div>
+<div class="price red">973.521 USDT</div>
+<div class="red">收益率：-2.6479%</div>
+</div>
+<div class="grid">
+<div class="card"><div class="muted">交易次数</div><div class="value">45</div></div>
+<div class="card"><div class="muted">胜率</div><div class="value">31.11%</div></div>
+<div class="card"><div class="muted">盈亏因子</div><div class="value">0.8335</div></div>
+<div class="card"><div class="muted">最大回撤</div><div class="value red">-5.73%</div></div>
+</div>
+</section>
+
+<section id="资产" hidden>
+<div class="card">
+<h3>模拟账户资产</h3>
+<div class="price">973.521 USDT</div>
+<p class="muted">初始资金：1000 USDT</p>
+<p class="red">累计净盈亏：-26.479 USDT</p>
+<p>当前持仓：空仓</p>
+</div>
+</section>
+
+<nav>
+<button class="active" onclick="showPage('行情',this)">行情</button>
+<button onclick="showPage('策略',this)">策略</button>
+<button onclick="showPage('回测',this)">回测</button>
+<button onclick="showPage('资产',this)">资产</button>
+</nav>
+
+<script>
+function showPage(id,btn){
+document.querySelectorAll('body > section').forEach(s=>s.hidden=true);
+document.getElementById(id).hidden=false;
+document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+}
+function period(btn,name){
+document.querySelectorAll('.card button').forEach(b=>b.classList.remove('active'));
+btn.classList.add('active');
+document.getElementById('cycle').textContent='当前周期：'+name;
+}
+</script>
+</body>
+</html>
