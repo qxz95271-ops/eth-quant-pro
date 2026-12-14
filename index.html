@@ -4,291 +4,376 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ETH Quant Pro V1.2</title>
+<meta name="theme-color" content="#101827">
+<title>ETH Quant Pro V1.3</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#0b1020;color:#edf2fa;font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif}
-header{padding:18px;display:flex;justify-content:space-between;align-items:center;background:#111a2b;position:sticky;top:0;z-index:5}
-.logo{font-size:19px;font-weight:800;color:#45d6b0}
-.status{font-size:11px;color:#45d6b0}
-nav{display:flex;gap:7px;padding:12px;overflow-x:auto;background:#111a2b}
-button{background:#202d42;color:#cbd5e1;border:0;border-radius:8px;padding:10px 14px;white-space:nowrap}
-button.active{background:#147c68;color:white}
-main{padding:14px;max-width:850px;margin:auto}
-.panel{background:#151f32;border:1px solid #26364d;border-radius:14px;padding:16px;margin-bottom:13px}
-.muted{color:#8fa1bb;font-size:12px}
-.price{font-size:34px;font-weight:800;margin:10px 0}
-.green{color:#45d6b0}.red{color:#f06b78}.yellow{color:#f4c46b}
+body{margin:0;background:#101827;color:#e8eef8;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:18px 16px;background:#172338;border-bottom:1px solid #29364a;position:sticky;top:0;z-index:5}
+h1{font-size:21px;margin:0}
+.sub{font-size:12px;color:#91a2bb;margin-top:5px}
+nav{display:flex;overflow-x:auto;background:#172338;border-bottom:1px solid #29364a}
+nav button{flex:1;min-width:65px;background:none;border:0;color:#9eacc1;padding:14px 8px;font-size:13px}
+nav button.active{color:#61b8ff;border-bottom:2px solid #61b8ff}
+main{padding:15px;max-width:900px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+.card{background:#1a2639;border:1px solid #2b3a50;border-radius:13px;padding:15px;margin-bottom:13px}
+.muted{color:#93a4bb;font-size:12px}
+.price{font-size:32px;font-weight:750;margin:8px 0}
+.green{color:#35d49a}
+.red{color:#ff6577}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.metric{font-size:22px;font-weight:bold;margin-top:8px}
-h3{font-size:15px;margin:0 0 13px}
-.row{display:flex;justify-content:space-between;align-items:center;margin:12px 0}
-canvas{width:100%;height:230px;display:block}
-.smallbtn{padding:7px 11px;font-size:12px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-td,th{padding:11px 5px;border-bottom:1px solid #29374c;text-align:left;white-space:nowrap}
-section{display:none}
-section.active{display:block}
-.badge{background:#193e36;color:#45d6b0;padding:5px 9px;border-radius:20px;font-size:11px}
-#message{font-size:12px;color:#8fa1bb}
+.metric{background:#202e43;padding:12px;border-radius:10px}
+.metric strong{display:block;font-size:19px;margin-top:7px}
+button,select{cursor:pointer}
+select{background:#26364d;color:white;border:1px solid #465872;border-radius:8px;padding:8px}
+.controls{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+canvas{width:100%;height:280px;background:#142033;border-radius:9px}
+.status{font-size:12px;color:#aab8ca;margin-top:8px;word-break:break-word}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #2c3a4d;font-size:13px}
+.row:last-child{border:0}
+h2{font-size:17px;margin:0 0 13px}
+h3{font-size:14px;margin:0 0 10px}
+.notice{font-size:12px;color:#aab8ca;line-height:1.7}
+.tag{display:inline-block;padding:4px 8px;border-radius:6px;background:#263b52;color:#80caff;font-size:11px}
+button.refresh{background:#246ca8;color:white;border:0;border-radius:8px;padding:9px 13px}
+footer{text-align:center;color:#72839a;font-size:11px;padding:20px}
 </style>
 </head>
 <body>
+
 <header>
-<div>
-<div class="logo">ETH QUANT PRO</div>
-<div class="muted">量化交易终端 V1.2</div>
-</div>
-<div class="status" id="connection">● 正在连接行情</div>
+<h1>ETH Quant Pro <span class="tag">V1.3</span></h1>
+<div class="sub">ETH 量化分析系统 · Kraken 公共行情</div>
 </header>
 
 <nav>
-<button class="active" onclick="page('market',this)">行情</button>
-<button onclick="page('strategy',this)">策略</button>
-<button onclick="page('backtest',this)">回测</button>
-<button onclick="page('trades',this)">交易记录</button>
-<button onclick="page('assets',this)">资产</button>
+<button class="active" data-page="market">行情</button>
+<button data-page="strategy">策略</button>
+<button data-page="backtest">回测</button>
+<button data-page="records">交易记录</button>
+<button data-page="assets">资产</button>
 </nav>
 
 <main>
-<section id="market" class="active">
-<div class="panel">
-<div class="row">
-<span>ETH / USDT</span>
-<span class="badge">Binance 公共行情</span>
-</div>
+
+<section id="market" class="page active">
+<div class="card">
+<div class="muted">ETH / USD · Kraken 最新成交价</div>
 <div class="price" id="price">加载中...</div>
-<div id="change" class="muted">等待行情数据</div>
-<div class="grid">
-<div><div class="muted">24小时最高</div><div id="high" class="metric">--</div></div>
-<div><div class="muted">24小时最低</div><div id="low" class="metric">--</div></div>
-<div><div class="muted">24小时成交量</div><div id="volume" class="metric">--</div></div>
-<div><div class="muted">更新时间</div><div id="updated" class="metric" style="font-size:14px">--</div></div>
-</div>
+<div id="change" class="muted">正在连接行情服务器</div>
+<div class="status" id="tickerStatus">等待行情数据...</div>
 </div>
 
-<div class="panel">
-<h3>ETH K线图</h3>
-<div id="periods">
-<button class="smallbtn" onclick="loadKlines('1m',this)">1m</button>
-<button class="smallbtn" onclick="loadKlines('15m',this)">15m</button>
-<button class="smallbtn" onclick="loadKlines('1h',this)">1H</button>
-<button class="smallbtn active" onclick="loadKlines('4h',this)">4H</button>
-<button class="smallbtn" onclick="loadKlines('1d',this)">1D</button>
+<div class="grid">
+<div class="metric"><span class="muted">24小时最高</span><strong id="high">--</strong></div>
+<div class="metric"><span class="muted">24小时最低</span><strong id="low">--</strong></div>
+<div class="metric"><span class="muted">24小时成交量</span><strong id="volume">--</strong></div>
+<div class="metric"><span class="muted">24小时开盘</span><strong id="open">--</strong></div>
+</div>
+
+<div class="card" style="margin-top:13px">
+<h2>ETH K线图</h2>
+<div class="controls">
+<select id="interval">
+<option value="15">15分钟</option>
+<option value="60">1小时</option>
+<option value="240" selected>4小时</option>
+<option value="1440">日线</option>
+</select>
+<button class="refresh" id="refresh">刷新行情</button>
 </div>
 <canvas id="chart"></canvas>
-<div class="muted" id="chartinfo">等待K线数据</div>
+<div id="chartStatus" class="status">等待K线数据...</div>
 </div>
 
+<div class="card">
+<h2>技术指标</h2>
 <div class="grid">
-<div class="panel"><div class="muted">EMA20</div><div class="metric" id="ema">--</div></div>
-<div class="panel"><div class="muted">RSI14</div><div class="metric" id="rsi">--</div></div>
-<div class="panel"><div class="muted">MACD</div><div class="metric" id="macd">--</div></div>
-<div class="panel"><div class="muted">市场趋势</div><div class="metric" id="trend">--</div></div>
+<div class="metric"><span class="muted">EMA20</span><strong id="ema">--</strong></div>
+<div class="metric"><span class="muted">RSI14</span><strong id="rsi">--</strong></div>
+<div class="metric"><span class="muted">MACD</span><strong id="macd">--</strong></div>
+<div class="metric"><span class="muted">MACD信号线</span><strong id="signal">--</strong></div>
+</div>
+<div class="notice" style="margin-top:12px">
+指标由当前加载的历史K线计算。仅作为技术分析参考，不代表自动交易信号。
+</div>
 </div>
 </section>
 
-<section id="strategy">
-<div class="panel">
-<h3>ETH 自动化策略 V1.1</h3>
-<div class="row"><span class="muted">策略周期</span><b>4小时</b></div>
-<div class="row"><span class="muted">单笔风险</span><b>0.5%</b></div>
-<div class="row"><span class="muted">最大杠杆</span><b>1倍</b></div>
-<div class="row"><span class="muted">当前策略状态</span><span class="yellow">仅展示，未执行</span></div>
+<section id="strategy" class="page">
+<div class="card">
+<h2>ETH Quant Bot V1.1 策略配置</h2>
+<div class="row"><span>交易品种</span><strong>ETH</strong></div>
+<div class="row"><span>主要周期</span><strong>4小时</strong></div>
+<div class="row"><span>单笔风险</span><strong>0.5%</strong></div>
+<div class="row"><span>最大杠杆</span><strong>1倍</strong></div>
+<div class="row"><span>当前运行状态</span><strong class="red">未执行</strong></div>
 </div>
-<div class="panel">
-<h3>实时市场辅助判断</h3>
-<div class="row"><span class="muted">EMA20趋势</span><b id="s-ema">等待数据</b></div>
-<div class="row"><span class="muted">RSI状态</span><b id="s-rsi">等待数据</b></div>
-<div class="row"><span class="muted">MACD状态</span><b id="s-macd">等待数据</b></div>
-<div class="row"><span class="muted">综合参考</span><b id="signal" class="yellow">等待数据</b></div>
-<p class="muted">此处为行情指标参考，不代表已经运行完整回测策略。</p>
+<div class="card">
+<h2>策略说明</h2>
+<p class="notice">
+当前页面展示的是原 V1.1 策略配置，并未接入 Python 回测引擎。EMA、RSI、MACD 是行情技术指标，不等同于策略实际开仓条件。
+</p>
 </div>
 </section>
 
-<section id="backtest">
-<div class="panel">
-<h3>ETH Quant Bot V1.1 回测报告</h3>
-<div class="muted">初始资金 1000 USDT</div>
-<div class="price red">973.521 USDT</div>
-<div class="red">净收益 -26.479 USDT（-2.6479%）</div>
+<section id="backtest" class="page">
+<div class="card">
+<h2>V1.1 历史回测报告</h2>
+<div class="muted">初始回测资金：1000 USDT</div>
+<div class="price red">-2.6479%</div>
+<div class="muted">历史回测净收益率</div>
 </div>
 <div class="grid">
-<div class="panel"><div class="muted">交易次数</div><div class="metric">45</div></div>
-<div class="panel"><div class="muted">胜率</div><div class="metric">31.11%</div></div>
-<div class="panel"><div class="muted">盈亏因子</div><div class="metric">0.8335</div></div>
-<div class="panel"><div class="muted">最大回撤</div><div class="metric red">-5.7253%</div></div>
-<div class="panel"><div class="muted">手续费</div><div class="metric">7.7243</div></div>
-<div class="panel"><div class="muted">资金费率成本</div><div class="metric">1.1737</div></div>
+<div class="metric"><span class="muted">最终资金</span><strong>973.521</strong></div>
+<div class="metric"><span class="muted">净收益</span><strong class="red">-26.479</strong></div>
+<div class="metric"><span class="muted">总交易次数</span><strong>45</strong></div>
+<div class="metric"><span class="muted">胜率</span><strong>31.11%</strong></div>
+<div class="metric"><span class="muted">盈利次数</span><strong>14</strong></div>
+<div class="metric"><span class="muted">亏损次数</span><strong>31</strong></div>
+<div class="metric"><span class="muted">盈亏比</span><strong>0.8335</strong></div>
+<div class="metric"><span class="muted">最大回撤</span><strong class="red">-5.7253%</strong></div>
 </div>
-<div class="panel">
+<div class="card" style="margin-top:13px">
+<h3>费用统计</h3>
+<div class="row"><span>总手续费</span><strong>7.7243 USDT</strong></div>
+<div class="row"><span>净资金费率成本</span><strong>1.1737 USDT</strong></div>
+<div class="row"><span>止损次数</span><strong>31</strong></div>
+<div class="row"><span>止盈次数</span><strong>14</strong></div>
+</div>
+<div class="card">
 <h3>多空表现</h3>
-<div class="row"><span>空单 24笔</span><b class="green">+10.0097 USDT</b></div>
-<div class="row"><span>多单 21笔</span><b class="red">-36.4886 USDT</b></div>
-</div>
-<div class="panel">
-<h3>平仓原因</h3>
-<div class="row"><span>止损 STOP</span><b>31笔</b></div>
-<div class="row"><span>止盈 TARGET</span><b>14笔</b></div>
+<div class="row"><span>多单净盈亏</span><strong class="red">-36.4886 USDT</strong></div>
+<div class="row"><span>空单净盈亏</span><strong class="green">+10.0097 USDT</strong></div>
+<div class="notice">以上为用户此前提供的 V1.1 历史回测结果，不是实时收益，也不是 V1.3 新回测结果。</div>
 </div>
 </section>
 
-<section id="trades">
-<div class="panel">
-<h3>V1.1 交易记录统计</h3>
-<p class="muted">当前展示汇总。完整逐笔记录尚未从回测引擎导入。</p>
-<div class="row"><span>盈利交易</span><b class="green">14笔</b></div>
-<div class="row"><span>亏损交易</span><b class="red">31笔</b></div>
-<div class="row"><span>平均盈利</span><b class="green">9.4682 USDT</b></div>
-<div class="row"><span>平均亏损</span><b class="red">-5.1301 USDT</b></div>
+<section id="records" class="page">
+<div class="card">
+<h2>交易记录</h2>
+<div class="notice">目前尚未接入 Python 引擎的逐笔交易数据，因此这里暂不伪造交易明细。</div>
+<div class="row"><span>历史交易次数</span><strong>45</strong></div>
+<div class="row"><span>盈利交易</span><strong>14</strong></div>
+<div class="row"><span>亏损交易</span><strong>31</strong></div>
 </div>
 </section>
 
-<section id="assets">
-<div class="panel">
-<h3>模拟账户资产</h3>
-<div class="muted">历史回测最终权益</div>
-<div class="price">973.521 USDT</div>
-<div class="row"><span>初始资金</span><b>1000 USDT</b></div>
-<div class="row"><span>累计净盈亏</span><b class="red">-26.479 USDT</b></div>
-<div class="row"><span>当前持仓</span><b>空仓</b></div>
+<section id="assets" class="page">
+<div class="card">
+<h2>模拟资产账户</h2>
+<div class="price">1000.00 USDT</div>
+<div class="muted">历史回测初始资金，不是真实账户余额。</div>
 </div>
-<div class="panel">
-<h3>安全状态</h3>
-<p class="green">● 未连接交易账户</p>
-<p class="muted">当前版本仅使用公开行情和历史回测数据，不会执行真实交易。</p>
+<div class="card">
+<h3>回测资产变化</h3>
+<div class="row"><span>初始资金</span><strong>1000.000 USDT</strong></div>
+<div class="row"><span>回测最终资金</span><strong>973.521 USDT</strong></div>
+<div class="row"><span>净收益</span><strong class="red">-26.479 USDT</strong></div>
 </div>
 </section>
-<div id="message">行情数据由 Binance 公共接口提供。</div>
+
 </main>
 
+<footer>
+ETH Quant Pro V1.3 · 仅供行情分析与策略研究<br>
+无真实账户连接 · 不会执行真实交易
+</footer>
+
 <script>
-let candles=[];
-let interval='4h';
+const API = "https://api.kraken.com/0/public/";
+let candles = [];
+let tickerTimer = null;
 
-function page(id,btn){
-document.querySelectorAll('main section').forEach(x=>x.classList.remove('active'));
-document.getElementById(id).classList.add('active');
-document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-if(id==='market') setTimeout(draw,50);
-}
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 
-function fmt(n){
-return Number(n).toLocaleString('en-US',{maximumFractionDigits:2});
-}
-
-async function getTicker(){
-try{
-let r=await fetch('https://api.binance.com/api/v3/ticker/24hr?symbol=ETHUSDT');
-if(!r.ok) throw Error('HTTP '+r.status);
-let d=await r.json();
-document.getElementById('price').textContent='$'+fmt(d.lastPrice);
-let ch=Number(d.priceChangePercent);
-document.getElementById('change').textContent=
-'24小时涨跌 '+(ch>=0?'+':'')+ch.toFixed(2)+'%';
-document.getElementById('change').className=ch>=0?'green':'red';
-document.getElementById('high').textContent=fmt(d.highPrice);
-document.getElementById('low').textContent=fmt(d.lowPrice);
-document.getElementById('volume').textContent=fmt(d.volume)+' ETH';
-document.getElementById('updated').textContent=new Date().toLocaleTimeString();
-document.getElementById('connection').textContent='● 行情已连接';
-document.getElementById('connection').className='status';
-}catch(e){
-document.getElementById('connection').textContent='● 行情连接失败';
-document.getElementById('message').textContent='无法连接Binance行情接口：'+e.message+'。可能是网络或地区访问限制。';
-}
-}
-
-async function loadKlines(p='4h',btn){
-interval=p;
-if(btn){
-document.querySelectorAll('#periods button').forEach(x=>x.classList.remove('active'));
-btn.classList.add('active');
-}
-try{
-let r=await fetch('https://api.binance.com/api/v3/klines?symbol=ETHUSDT&interval='+p+'&limit=80');
-if(!r.ok) throw Error('HTTP '+r.status);
-let d=await r.json();
-candles=d.map(x=>({o:+x[1],h:+x[2],l:+x[3],c:+x[4],v:+x[5]}));
-document.getElementById('chartinfo').textContent='周期 '+p+' · '+candles.length+' 根K线';
-indicators();
-draw();
-}catch(e){
-document.getElementById('chartinfo').textContent='K线加载失败：'+e.message;
-}
-}
-
-function ema(values,period){
-let k=2/(period+1),out=[],v=values[0];
-values.forEach((x,i)=>{v=i===0?x:x*k+v*(1-k);out.push(v)});
-return out;
-}
-
-function indicators(){
-if(candles.length<25)return;
-let c=candles.map(x=>x.c);
-let e=ema(c,20),diff=[];
-for(let i=0;i<c.length;i++){
-let start=Math.max(0,i-13),up=0,down=0;
-for(let j=start+1;j<=i;j++){
-let change=c[j]-c[j-1];
-if(change>0)up+=change;else down-=change;
-}
-let rs=down===0?100:up/down;
-diff.push(100-100/(1+rs));
-}
-let rsi=diff[diff.length-1];
-let fast=ema(c,12),slow=ema(c,26);
-let macd=fast.map((x,i)=>x-slow[i]);
-let sig=ema(macd,9);
-let m=macd.at(-1)-sig.at(-1);
-let trend=c.at(-1)>e.at(-1);
-document.getElementById('ema').textContent=fmt(e.at(-1));
-document.getElementById('rsi').textContent=rsi.toFixed(2);
-document.getElementById('macd').textContent=m.toFixed(3);
-document.getElementById('trend').textContent=trend?'偏多':'偏空';
-document.getElementById('trend').className='metric '+(trend?'green':'red');
-document.getElementById('s-ema').textContent=trend?'价格在EMA20上方':'价格在EMA20下方';
-document.getElementById('s-rsi').textContent=rsi.toFixed(2)+(rsi>70?' 超买':rsi<30?' 超卖':' 中性');
-document.getElementById('s-macd').textContent=m>=0?'偏多':'偏空';
-let score=(trend?1:0)+(rsi>50?1:0)+(m>0?1:0);
-let label=score===3?'偏多参考':score===0?'偏空参考':'方向不一致';
-document.getElementById('signal').textContent=label;
-}
-
-function draw(){
-let canvas=document.getElementById('chart');
-let rect=canvas.getBoundingClientRect();
-if(!rect.width||!candles.length)return;
-let dpr=window.devicePixelRatio||1;
-canvas.width=rect.width*dpr;canvas.height=230*dpr;
-let ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
-let w=rect.width,h=230;
-let max=Math.max(...candles.map(x=>x.h));
-let min=Math.min(...candles.map(x=>x.l));
-let pad=(max-min)*.12;max+=pad;min-=pad;
-let y=p=>h-15-(p-min)/(max-min)*(h-30);
-ctx.strokeStyle='#29374c';ctx.lineWidth=1;
-for(let i=0;i<5;i++){
-let yy=15+i*(h-30)/4;
-ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();
-}
-let step=w/candles.length;
-candles.forEach((c,i)=>{
-let x=i*step+step/2,up=c.c>=c.o;
-ctx.strokeStyle=up?'#45d6b0':'#f06b78';
-ctx.fillStyle=ctx.strokeStyle;
-ctx.beginPath();ctx.moveTo(x,y(c.h));ctx.lineTo(x,y(c.l));ctx.stroke();
-let top=y(Math.max(c.o,c.c)),bottom=y(Math.min(c.o,c.c));
-ctx.fillRect(x-step*.3,top,Math.max(2,step*.6),Math.max(1,bottom-top));
+document.querySelectorAll("nav button").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+    btn.classList.add("active");
+    $(btn.dataset.page).classList.add("active");
+    if(btn.dataset.page==="market") drawChart();
+  });
 });
+
+async function requestJSON(url){
+  const controller = new AbortController();
+  const timeout = setTimeout(()=>controller.abort(),12000);
+  try{
+    const response = await fetch(url,{signal:controller.signal,cache:"no-store"});
+    if(!response.ok) throw new Error("HTTP "+response.status);
+    const data = await response.json();
+    if(data.error && data.error.length) throw new Error(data.error.join(", "));
+    return data;
+  }finally{
+    clearTimeout(timeout);
+  }
 }
 
-getTicker();
-loadKlines('4h');
-setInterval(getTicker,10000);
-window.addEventListener('resize',draw);
+async function loadTicker(){
+  $("tickerStatus").textContent="正在获取 Kraken 实时行情...";
+  try{
+    const data=await requestJSON(API+"Ticker?pair=ETHUSD");
+    const key=Object.keys(data.result)[0];
+    const t=data.result[key];
+    const price=Number(t.c[0]);
+    const open=Number(t.o);
+    const change=(price-open)/open*100;
+
+    $("price").textContent="$"+fmt(price);
+    $("change").textContent="24小时涨跌 "+change.toFixed(2)+"%";
+    $("change").className=change>=0?"green":"red";
+    $("high").textContent="$"+fmt(t.h[1]);
+    $("low").textContent="$"+fmt(t.l[1]);
+    $("open").textContent="$"+fmt(open);
+    $("volume").textContent=Number(t.v[1]).toLocaleString("en-US",{maximumFractionDigits:2})+" ETH";
+    $("tickerStatus").textContent="行情更新成功 · "+new Date().toLocaleTimeString();
+  }catch(e){
+    $("tickerStatus").textContent="行情获取失败："+e.message;
+    $("price").textContent="连接失败";
+  }
+}
+
+async function loadCandles(){
+  const interval=Number($("interval").value);
+  $("chartStatus").textContent="正在加载K线...";
+  try{
+    const data=await requestJSON(API+"OHLC?pair=ETHUSD&interval="+interval);
+    const key=Object.keys(data.result).find(k=>k!=="last");
+    if(!key) throw new Error("没有找到K线数据");
+    candles=data.result[key].map(x=>({
+      time:Number(x[0]),
+      open:Number(x[1]),
+      high:Number(x[2]),
+      low:Number(x[3]),
+      close:Number(x[4]),
+      volume:Number(x[6])
+    }));
+    if(candles.length<20) throw new Error("K线数量不足");
+    calculateIndicators();
+    drawChart();
+    $("chartStatus").textContent="K线加载成功 · "+candles.length+" 根 · "+new Date().toLocaleTimeString();
+  }catch(e){
+    $("chartStatus").textContent="K线加载失败："+e.message;
+  }
+}
+
+function emaArray(values,period){
+  const k=2/(period+1);
+  const out=[];
+  let prev=values[0];
+  values.forEach((v,i)=>{
+    prev=i===0?v:v*k+prev*(1-k);
+    out.push(prev);
+  });
+  return out;
+}
+
+function calculateIndicators(){
+  const closes=candles.map(c=>c.close);
+  const ema20=emaArray(closes,20);
+  const ema12=emaArray(closes,12);
+  const ema26=emaArray(closes,26);
+  const macdLine=ema12.map((v,i)=>v-ema26[i]);
+  const signalLine=emaArray(macdLine,9);
+
+  let gains=0,losses=0;
+  for(let i=1;i<=14;i++){
+    const d=closes[i]-closes[i-1];
+    if(d>0)gains+=d;else losses-=d;
+  }
+  let avgGain=gains/14,avgLoss=losses/14;
+  for(let i=15;i<closes.length;i++){
+    const d=closes[i]-closes[i-1];
+    avgGain=(avgGain*13+Math.max(d,0))/14;
+    avgLoss=(avgLoss*13+Math.max(-d,0))/14;
+  }
+  const rsi=avgLoss===0?100:100-100/(1+avgGain/avgLoss);
+
+  $("ema").textContent=fmt(ema20.at(-1));
+  $("rsi").textContent=rsi.toFixed(2);
+  $("macd").textContent=macdLine.at(-1).toFixed(3);
+  $("signal").textContent=signalLine.at(-1).toFixed(3);
+}
+
+function drawChart(){
+  const canvas=$("chart");
+  if(!canvas || !candles.length)return;
+  const rect=canvas.getBoundingClientRect();
+  const dpr=window.devicePixelRatio||1;
+  canvas.width=Math.max(1,rect.width*dpr);
+  canvas.height=280*dpr;
+  const ctx=canvas.getContext("2d");
+  ctx.scale(dpr,dpr);
+
+  const w=rect.width,h=280;
+  const data=candles.slice(-70);
+  const highs=data.map(c=>c.high);
+  const lows=data.map(c=>c.low);
+  const max=Math.max(...highs);
+  const min=Math.min(...lows);
+  const range=max-min||1;
+  const top=15,bottom=24;
+  const usable=h-top-bottom;
+  const y=p=>top+(max-p)/range*usable;
+  const step=w/data.length;
+  const body=Math.max(2,step*.55);
+
+  ctx.clearRect(0,0,w,h);
+  ctx.strokeStyle="#2b3b50";
+  ctx.fillStyle="#91a4bd";
+  ctx.font="10px sans-serif";
+
+  for(let i=0;i<5;i++){
+    const yy=top+i*usable/4;
+    ctx.beginPath();ctx.moveTo(0,yy);ctx.lineTo(w,yy);ctx.stroke();
+    ctx.fillText(fmt(max-i*range/4),5,yy-3);
+  }
+
+  data.forEach((c,i)=>{
+    const x=i*step+step/2;
+    const up=c.close>=c.open;
+    ctx.strokeStyle=up?"#35d49a":"#ff6577";
+    ctx.fillStyle=ctx.strokeStyle;
+    ctx.beginPath();
+    ctx.moveTo(x,y(c.high));
+    ctx.lineTo(x,y(c.low));
+    ctx.stroke();
+    const yy=Math.min(y(c.open),y(c.close));
+    const hh=Math.max(1,Math.abs(y(c.open)-y(c.close)));
+    ctx.fillRect(x-body/2,yy,body,hh);
+  });
+
+  const closes=candles.map(c=>c.close);
+  const ema=emaArray(closes,20).slice(-70);
+  ctx.strokeStyle="#f2c66d";
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ema.forEach((v,i)=>{
+    const x=i*step+step/2;
+    if(i===0)ctx.moveTo(x,y(v));else ctx.lineTo(x,y(v));
+  });
+  ctx.stroke();
+}
+
+$("interval").addEventListener("change",loadCandles);
+$("refresh").addEventListener("click",()=>{
+  loadTicker();
+  loadCandles();
+});
+window.addEventListener("resize",drawChart);
+
+async function init(){
+  await Promise.all([loadTicker(),loadCandles()]);
+  if(tickerTimer)clearInterval(tickerTimer);
+  tickerTimer=setInterval(loadTicker,15000);
+  setInterval(loadCandles,60000);
+}
+init();
 </script>
 </body>
 </html>
