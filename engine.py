@@ -982,5 +982,20 @@ def run_backtest(start_date=START_DATE):
     frame_4h = prepare_signal_frame(start_date=start_date)
     end_time = pd.to_datetime(frame_4h["close_time"], utc=True).max()
     funding_events = fetch_funding_events(start_date, end_time)
-    return run_backtest_from_frames(frame_4h, funding_events)
+    result = run_backtest_from_frames(frame_4h, funding_events)
+
+    latest = frame_4h.iloc[-1]
+    result["latest_signal"] = {
+        "candle_open_time": _json_value(pd.Timestamp(latest["open_time"])),
+        "candle_close_time": _json_value(pd.Timestamp(latest["close_time"])),
+        "close": float(latest["close"]),
+        "rsi": float(latest["rsi"]) if pd.notna(latest["rsi"]) else None,
+        "macd_hist": float(latest["macd_hist"]) if pd.notna(latest["macd_hist"]) else None,
+        "k_1h": float(latest["k_1h"]) if pd.notna(latest["k_1h"]) else None,
+        "d_1h": float(latest["d_1h"]) if pd.notna(latest["d_1h"]) else None,
+        "long_signal": bool(latest["long_signal"]),
+        "short_signal": bool(latest["short_signal"]),
+        "source": "last fully closed 4h candle in available monthly archives"
+    }
+    return result
 
